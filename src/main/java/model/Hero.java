@@ -9,18 +9,21 @@ import java.util.Random;
  *
  * @author Vannak Traluch
  * @author Kevin Michalson
- * @version 11/22/2026
+ * @version 11/29/2026
  */
 public abstract class Hero extends DungeonCharacter {
 
     /** Maximum percentage value for block calculation. */
     private static final double MAX_PERCENTAGE = 100.0;
 
+    /** Default chance for a hero to retreat from combat. */
+    private static final double DEFAULT_RETREAT_CHANCE = 0.70;
+
     /** Minimum HP restored by a standard healing potion. */
-    private static final int MIN_POTION_HEAL = 10;
+    private static final int MIN_POTION_HEAL = 20;
 
     /** Maximum HP restored by a standard healing potion. */
-    private static final int MAX_POTION_HEAL = 16;
+    private static final int MAX_POTION_HEAL = 50;
 
     /** Chance for the hero to block an attack. */
     private final double myBlockChance;
@@ -131,6 +134,15 @@ public abstract class Hero extends DungeonCharacter {
     abstract boolean skill(DungeonCharacter theEnemy);
 
     /**
+     * Returns the probability (0.0 to 1.0) of successfully retreating from combat.
+     *
+     * @return the hero's retreat chance
+     */
+    public double getRetreatChance() {
+        return DEFAULT_RETREAT_CHANCE;
+    }
+
+    /**
      * Gets number of pillars the hero has collected.
      *
      * @return the number of pillars
@@ -156,5 +168,14 @@ public abstract class Hero extends DungeonCharacter {
      */
     public List<Collectible> getInventory() {
         return myInventory;
+    }
+
+    /**
+     * Applies the hero's class-specific passive after defeating a monster.
+     *
+     * @return a log message describing the effect, or an empty string if none triggered
+     */
+    public String applyVictoryPassive() {
+        return "";
     }
 }

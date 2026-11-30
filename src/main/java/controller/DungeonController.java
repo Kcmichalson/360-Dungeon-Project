@@ -23,7 +23,7 @@ import view.DungeonView;
  *
  * @author Kevin Michalson
  * @author Luke Frace
- * @version 11/22/2026
+ * @version 11/29/2026
  */
 public class DungeonController {
 
@@ -51,7 +51,7 @@ public class DungeonController {
                 || theHero == null
                 || theSaveManager == null) {
             throw new IllegalArgumentException(
-                    "something is wrong with controller code");
+                    "Game, view and save manager are required.");
         }
 
         myDungeon = theDungeon;
@@ -80,7 +80,7 @@ public class DungeonController {
                 playing = false;
             } else {
                 myDungeonView.displayMessage("Restarting game...");
-                // put the replay code here maybe next week
+                myDungeon = new Dungeon();
             }
         }
 
@@ -95,7 +95,7 @@ public class DungeonController {
         myDungeonView.displayMessage(
                 "Controls: NORTH, EAST, SOUTH, WEST to move. "
                         + "I for Inventory. H to Heal. "
-                        + "V to view full map. SAVE or LOAD.");
+                        + "V to view full map. SAVE / LOAD.");
 
         myDungeonView.displayStatus(myHero);
         myDungeonView.displayRoom(myDungeon.getHeroCurrentRoom());
@@ -215,6 +215,31 @@ public class DungeonController {
         }
     }
 
+    /**
+     * Lists available saved game names from the SaveManager.
+     *
+     * @return sorted list of save names
+     * @throws IOException if the saves directory cannot be read
+     */
+    public List<String> getSaveNames() throws IOException {
+        return mySaveManager.listSaves();
+    }
+
+    /**
+     * Replaces the current dungeon and hero for starting a fresh game.
+     *
+     * @param theDungeon the new dungeon instance
+     * @param theHero the new hero instance
+     */
+    public void resetGame(final Dungeon theDungeon, final Hero theHero) {
+        if (theDungeon == null || theHero == null) {
+            throw new IllegalArgumentException(
+                    "Dungeon and hero cannot be null.");
+        }
+        myDungeon = theDungeon;
+        myHero = theHero;
+    }
+
     public Hero getHero() {
         return myHero;
     }
@@ -250,7 +275,7 @@ public class DungeonController {
                 && currentEnemy.getHitPoints() > 0) {
 
             myDungeonView.displayMessage(
-                    "\n*** Encounter! A "
+                    "\n*** ENCOUNTER! A "
                             + currentEnemy.getName()
                             + " blocks your path! ***");
 

@@ -10,6 +10,7 @@ public abstract class DungeonCharacter implements Serializable {
     private static final long serialVersionUID = 1L;
 
     private int myHitPoints;
+    private int myMaxHitPoints;
     private int myAttackSpeed;
     private int myAttackMin;
     private int myAttackMax;
@@ -25,10 +26,14 @@ public abstract class DungeonCharacter implements Serializable {
             throw new IllegalArgumentException("Hit points cannot be negative.");
         }
         myHitPoints = theHitPoints;
+        myMaxHitPoints = theHitPoints;
     }
 
-    protected DungeonCharacter(final int theHitPoints, final int theSpeed, final int theAttackMinimum, final int theAttackMaximum, final String theName, final double theHitChance) {
-        if (theHitPoints < 0 || theSpeed < 0 || theAttackMinimum < 0 || theAttackMaximum < 0 || theHitChance < 0) {
+    protected DungeonCharacter(final int theHitPoints, final int theSpeed,
+                               final int theAttackMinimum, final int theAttackMaximum,
+                               final String theName, final double theHitChance) {
+        if (theHitPoints < 0 || theSpeed < 0 || theAttackMinimum < 0
+                || theAttackMaximum < 0 || theHitChance < 0) {
             throw new IllegalArgumentException("Stats cannot be negative.");
         }
         if (theName == null || theName.trim().isEmpty()) {
@@ -36,6 +41,7 @@ public abstract class DungeonCharacter implements Serializable {
         }
 
         myHitPoints = theHitPoints;
+        myMaxHitPoints = theHitPoints;
         myAttackSpeed = theSpeed;
         myAttackMin = theAttackMinimum;
         myAttackMax = theAttackMaximum;
@@ -45,6 +51,10 @@ public abstract class DungeonCharacter implements Serializable {
 
     public int getHitPoints() {
         return myHitPoints;
+    }
+
+    public int getMaxHitPoints() {
+        return myMaxHitPoints;
     }
 
     public int getAttackSpeed() {
@@ -94,5 +104,11 @@ public abstract class DungeonCharacter implements Serializable {
             throw new IllegalArgumentException("Heal amount cannot be negative.");
         }
         myHitPoints += theAmount;
+    }
+
+    public void clampToMaxHitPoints() {
+        if (myMaxHitPoints > 0 && myHitPoints > myMaxHitPoints) {
+            myHitPoints = myMaxHitPoints;
+        }
     }
 }

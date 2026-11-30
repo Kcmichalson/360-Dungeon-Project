@@ -1,10 +1,12 @@
 import controller.DungeonController;
 import java.util.Scanner;
+import javax.swing.SwingUtilities;
 import model.Dungeon;
 import model.Hero;
 import model.Priestess;
 import model.Thief;
 import model.Warrior;
+import view.DungeonGUI;
 import view.DungeonView;
 
 public class Main {
@@ -14,10 +16,18 @@ public class Main {
     private static final String CLASS_THIEF = "3";
 
     public static void main(final String[] theArgs) {
+        if (theArgs.length > 0 && "--console".equalsIgnoreCase(theArgs[0])) {
+            runConsoleMode();
+        } else {
+            SwingUtilities.invokeLater(DungeonGUI::launch);
+        }
+    }
+
+    private static void runConsoleMode() {
         final Scanner input = new Scanner(System.in);
         final DungeonView view = new DungeonView();
 
-        view.displayMessage("Dungeon Adventure Project");
+        view.displayMessage("=== DUNGEON ADVENTURE ===");
         view.displayMessage("Enter your hero's name:");
         final String heroName = input.nextLine().trim();
 
@@ -37,9 +47,9 @@ public class Main {
                                         final DungeonView theView) {
         while (true) {
             theView.displayMessage("Choose your class:");
-            theView.displayMessage("1) Warrior   (Tanky, High-damage skill)");
-            theView.displayMessage("2) Priestess (Balanced, Self-healing skill)");
-            theView.displayMessage("3) Thief     (Glass-cannon, Bonus-move skill)");
+            theView.displayMessage("1) Warrior   (High HP, Crushing Blow)");
+            theView.displayMessage("2) Priestess (Balanced, Self-Heal)");
+            theView.displayMessage("3) Thief     (Fast, Surprise Attack)");
 
             final String choice = theInput.nextLine().trim().toUpperCase();
             switch (choice) {
@@ -53,7 +63,7 @@ public class Main {
                     return new Thief();
                 }
                 default -> theView.displayError(
-                        "Invalid choice. Enter 1, 2 or 3.");
+                        "Invalid choice. Enter 1, 2, or 3.");
             }
         }
     }

@@ -35,6 +35,8 @@ public class Dungeon implements Serializable {
     private final Room[][] myMaze;
     private int myHeroRow;
     private int myHeroCol;
+    private int myPreviousRow;
+    private int myPreviousCol;
 
     public Dungeon() {
         this(DEFAULT_ROWS, DEFAULT_COLS);
@@ -86,6 +88,8 @@ public class Dungeon implements Serializable {
 
         myHeroRow = 0;
         myHeroCol = 0;
+        myPreviousRow = 0;
+        myPreviousCol = 0;
     }
 
     /**
@@ -266,9 +270,19 @@ public class Dungeon implements Serializable {
         if (isValidDoor(theDirection)) {
             final int direction = getDirectionIndex(theDirection);
 
+            myPreviousRow = myHeroRow;
+            myPreviousCol = myHeroCol;
             myHeroRow += ROW_CHANGE[direction];
             myHeroCol += COL_CHANGE[direction];
         }
+    }
+
+    /**
+     * Moves the hero back to the room they entered from.
+     */
+    public void retreat() {
+        myHeroRow = myPreviousRow;
+        myHeroCol = myPreviousCol;
     }
 
     public int getRows() {
