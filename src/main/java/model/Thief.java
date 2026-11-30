@@ -24,11 +24,11 @@ public class Thief extends Hero {
         Random surpriseAttackMod = new Random();
         boolean turn_refresh = false;
 
-        double surpriseChance = surpriseAttackMod.nextDouble();
-        if (surpriseChance <= 60.00) {
+        double surpriseChance = surpriseAttackMod.nextDouble(100.0);
+        if (surpriseChance >= 60.00) {
             enemy.takeDamage(surpriseAttackMod.nextInt(20, 40));
             turn_refresh = true;
-        } else if (surpriseChance <= 60.00) {
+        } else if (surpriseChance >= 20.00) {
             enemy.takeDamage(surpriseAttackMod.nextInt(20, 40));
         }
 

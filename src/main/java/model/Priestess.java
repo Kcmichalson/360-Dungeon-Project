@@ -11,7 +11,7 @@ public class Priestess extends Hero {
 
     public void heal() {
         Random healChance = new Random();
-        this.takeDamage(-1 * (healChance.nextInt()));
+        this.heal(healChance.nextInt());
     }
 
     @Override
