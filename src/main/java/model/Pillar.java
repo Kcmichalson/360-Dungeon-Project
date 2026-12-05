@@ -1,27 +1,28 @@
 package model;
 
-import java.util.Objects;
+import java.io.Serial;
+import java.io.Serializable;
 
-public class Pillar {
+public class Pillar implements Collectible, Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
 
     public enum Type {
-        ABSTRACTION,
         ENCAPSULATION,
+        ABSTRACTION,
         INHERITANCE,
         POLYMORPHISM
     }
 
     private final Type myType;
 
-    /**
-     * Preserves compatibility with existing tests using new Pillar().
-     */
-    public Pillar() {
-        this(Type.ABSTRACTION);
+    public Pillar(final Type theType) {
+        myType = theType;
     }
 
-    public Pillar(final Type theType) {
-        myType = Objects.requireNonNull(theType);
+    public String getName() {
+        return myType.toString() + " Pillar";
     }
 
     public Type getType() {
