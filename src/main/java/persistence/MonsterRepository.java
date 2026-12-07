@@ -152,26 +152,19 @@ public class MonsterRepository implements AutoCloseable {
                     double healChance =
                             result.getDouble("myHealChance");
 
-                    switch (monsterType) {
-                        case "Ogre":
-                            return new Ogre(hp, speed, minAttack,
-                                    maxAttack, name, chanceToHit,
-                                    healMin, healMax, healChance);
-
-                        case "Skeleton":
-                            return new Skeleton(hp, speed, minAttack,
-                                    maxAttack, name, chanceToHit,
-                                    healMin, healMax, healChance);
-
-                        case "Gremlin":
-                            return new Gremlin(hp, speed, minAttack,
-                                    maxAttack, name, chanceToHit,
-                                    healMin, healMax, healChance);
-
-                        default:
-                            throw new IllegalArgumentException(
-                                    "Unknown monster type: " + monsterType);
-                    }
+                    return switch (monsterType) {
+                        case "Ogre" -> new Ogre(hp, speed, minAttack,
+                                maxAttack, name, chanceToHit,
+                                healMin, healMax, healChance);
+                        case "Skeleton" -> new Skeleton(hp, speed, minAttack,
+                                maxAttack, name, chanceToHit,
+                                healMin, healMax, healChance);
+                        case "Gremlin" -> new Gremlin(hp, speed, minAttack,
+                                maxAttack, name, chanceToHit,
+                                healMin, healMax, healChance);
+                        default -> throw new IllegalArgumentException(
+                                "Unknown monster type: " + monsterType);
+                    };
                 }
             }
         }

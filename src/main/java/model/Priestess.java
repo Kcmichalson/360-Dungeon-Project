@@ -3,21 +3,31 @@ package model;
 import java.util.Random;
 
 public class Priestess extends Hero {
+
+    private static final int STARTING_HP = 75;
+    private static final int SPEED = 5;
+    private static final int MIN_DAMAGE = 25;
+    private static final int MAX_DAMAGE = 45;
+    private static final int BLOCK_CHANCE = 30;
+    private static final double HIT_CHANCE = 0.70;
+    private static final double HEAL_DROP_CHANCE = 0.50;
+    private static final int MIN_SKILL_HEAL = 15;
+    private static final int SKILL_HEAL_RANGE = 16;
+
     public Priestess() {
-        super(74, 5, 25, 45, "Priestess", 30, 0.7);
+        super(STARTING_HP, SPEED, MIN_DAMAGE, MAX_DAMAGE,
+                "Priestess", BLOCK_CHANCE, HIT_CHANCE);
     }
 
-    private static final double HEAL_DROP_CHANCE = 0.50;
-
     public void heal() {
-        Random healChance = new Random();
-        this.heal(healChance.nextInt());
+        final Random healChance = new Random();
+        this.heal(MIN_SKILL_HEAL + healChance.nextInt(SKILL_HEAL_RANGE));
     }
 
     @Override
-    boolean skill(DungeonCharacter enemy) {
-        Random healChance = new Random();
-        this.takeDamage(-1 * (healChance.nextInt()));
+    boolean skill(final DungeonCharacter enemy) {
+        final Random healChance = new Random();
+        this.heal(MIN_SKILL_HEAL + healChance.nextInt(SKILL_HEAL_RANGE));
         return false;
     }
 

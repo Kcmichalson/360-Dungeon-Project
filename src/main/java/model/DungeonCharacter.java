@@ -88,10 +88,17 @@ public abstract class DungeonCharacter implements Serializable {
         if (theTarget == null) {
             throw new IllegalArgumentException("Target cannot be null.");
         }
+        if (myAttackMin > myAttackMax) {
+            throw new IllegalArgumentException(
+                    "Minimum attack cannot exceed maximum attack.");
+        }
 
         final Random attackMod = new Random();
         if (attackMod.nextDouble() < myChanceToHit) {
-            theTarget.takeDamage(attackMod.nextInt(myAttackMin, myAttackMax));
+            final int damage = (myAttackMax > myAttackMin)
+                    ? attackMod.nextInt(myAttackMin, myAttackMax)
+                    : myAttackMin;
+            theTarget.takeDamage(damage);
         }
     }
 
