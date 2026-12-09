@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Scanner;
 
 import model.BattleLogic;
+import model.Collectible;
 import model.Dungeon;
 import model.GameState;
 import model.HealingPotion;
@@ -20,8 +21,9 @@ import view.DungeonView;
 /**
  * Controls game input and interactions between the model and view.
  *
+ * @author Kevin Michalson
  * @author Luke Frace
- * @version 11/15/2026
+ * @version 11/29/2026
  */
 public class DungeonController {
 
@@ -78,7 +80,7 @@ public class DungeonController {
                 playing = false;
             } else {
                 myDungeonView.displayMessage("Restarting game...");
-                // TODO implement replay.
+                myDungeon = new Dungeon();
             }
         }
 
@@ -86,13 +88,17 @@ public class DungeonController {
     }
 
     private void playTurnLoop(final Scanner theInput) {
-        myDungeonView.displayMessage("Welcome to the Dungeon!");
+        myDungeonView.displayMessage("Welcome to the Dungeon, "
+                + myHero.getName() + "!");
         myDungeonView.displayMessage(
                 "Find the 4 pillars and reach the exit to win.");
         myDungeonView.displayMessage(
                 "Controls: NORTH, EAST, SOUTH, WEST to move. "
-                        + "V to view full map. I for Inventory. "
-                        + "SAVE to save. LOAD to load.");
+                        + "I for Inventory. H to Heal. "
+                        + "V to view full map. SAVE / LOAD.");
+
+        myDungeonView.displayStatus(myHero);
+        myDungeonView.displayRoom(myDungeon.getHeroCurrentRoom());
 
         boolean gameOver = false;
 
@@ -107,7 +113,9 @@ public class DungeonController {
                         myDungeonView.displayMessage(
                                 myDungeon.toString());
 
-                case "I" -> handleInventory();
+                case "I" -> myDungeonView.displayInventory(myHero);
+
+                case "H" -> handleHealPotion();
 
                 case "SAVE" -> {
                     myDungeonView.displayMessage(
@@ -124,7 +132,11 @@ public class DungeonController {
                         myDungeonView.displayMessage(
                                 "Enter a save name:");
 
-                        loadGame(theInput.nextLine().trim());
+                        if (loadGame(theInput.nextLine().trim())) {
+                            myDungeonView.displayStatus(myHero);
+                            myDungeonView.displayRoom(
+                                    myDungeon.getHeroCurrentRoom());
+                        }
 
                     } catch (final IOException exception) {
                         myDungeonView.displayError(
@@ -203,6 +215,31 @@ public class DungeonController {
         }
     }
 
+    /**
+     * Lists available saved game names from the SaveManager.
+     *
+     * @return sorted list of save names
+     * @throws IOException if the saves directory cannot be read
+     */
+    public List<String> getSaveNames() throws IOException {
+        return mySaveManager.listSaves();
+    }
+
+    /**
+     * Replaces the current dungeon and hero for starting a fresh game.
+     *
+     * @param theDungeon the new dungeon instance
+     * @param theHero the new hero instance
+     */
+    public void resetGame(final Dungeon theDungeon, final Hero theHero) {
+        if (theDungeon == null || theHero == null) {
+            throw new IllegalArgumentException(
+                    "Dungeon and hero cannot be null.");
+        }
+        myDungeon = theDungeon;
+        myHero = theHero;
+    }
+
     public Hero getHero() {
         return myHero;
     }
@@ -220,27 +257,10 @@ public class DungeonController {
             processRoomItems(currentRoom);
             processCombat(currentRoom);
 
-            myDungeonView.displayRoom(currentRoom);
-
-            System.out.print("You are in a room. Doors lead: ");
-
-            if (currentRoom.hasDoor("NORTH")) {
-                System.out.print("NORTH ");
+            if (myHero.getHitPoints() > 0) {
+                myDungeonView.displayStatus(myHero);
+                myDungeonView.displayRoom(currentRoom);
             }
-
-            if (currentRoom.hasDoor("EAST")) {
-                System.out.print("EAST ");
-            }
-
-            if (currentRoom.hasDoor("SOUTH")) {
-                System.out.print("SOUTH ");
-            }
-
-            if (currentRoom.hasDoor("WEST")) {
-                System.out.print("WEST ");
-            }
-
-            System.out.println();
 
         } else {
             myDungeonView.displayError(
@@ -274,12 +294,15 @@ public class DungeonController {
         }
     }
 
-    private void handleInventory() {
+    private void handleHealPotion() {
         boolean healed = false;
-        final List<?> inventory = myHero.getInventory();
+        final List<Collectible> inventory = myHero.getInventory();
 
-        for (final Object item : inventory) {
-            if (item instanceof HealingPotion potion) {
+        for (final Collectible item : inventory) {
+            if (item instanceof HealingPotion
+                    || (item instanceof Potion potion
+                    && potion.getType() == Potion.Type.HEALING)) {
+                final Potion potion = (Potion) item;
                 myHero.usePotion(potion);
 
                 myDungeonView.displayMessage(
@@ -327,8 +350,6 @@ public class DungeonController {
             myDungeonView.displayMessage(
                     "Watch out! You fell into a pit and took "
                             + PIT_DAMAGE + " damage.");
-
-            myHero.takeDamage(10);
         }
     }
 }
